@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import AppShell from './components/AppShell';
 import WriteErrorBanner from './components/WriteErrorBanner';
 import { useAuth } from './data/auth';
 import { CoachDataProvider } from './data/CoachData';
@@ -18,8 +19,10 @@ export default function App() {
     <CoachDataProvider uid={user.uid}>
       <WriteErrorBanner />
       <Routes>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/jugadores" element={<PlayersScreen />} />
+        <Route element={<AppShell />}>
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/jugadores" element={<PlayersScreen />} />
+        </Route>
         <Route path="/nuevo" element={<NewMatchScreen />} />
         <Route path="/partido/:matchId" element={<TrackerScreen />} />
         <Route path="/partido/:matchId/informe" element={<ReportScreen />} />
