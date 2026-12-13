@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { IconHelp } from '../icons';
 import type { EmotionEffect, EmotionSummary } from '../../domain/analytics/emotions';
 import type { Closing, Pressure } from '../../domain/analytics/pressure';
 import { topUnforcedShot, type PlayerTechnical } from '../../domain/analytics/technical';
@@ -11,10 +12,34 @@ type Tone = 'good' | 'bad' | undefined;
 
 const TONE_CLASS = { good: 'text-good', bad: 'text-bad' };
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+// `help`: explicación que se abre con el botón «?». Ni el botón ni la explicación salen en la imagen
+// que se comparte (data-export="skip", ver exportImage).
+export function Section({ title, help, children }: { title: string; help?: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
     <section className="mt-5">
-      <h2 className="mb-2 text-[13px] font-medium text-soft">{title}</h2>
+      <div className="mb-2 flex min-h-6 items-center justify-between gap-2">
+        <h2 className="text-[13px] font-medium text-soft">{title}</h2>
+        {help && (
+          <button
+            data-export="skip"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? 'Cerrar la ayuda' : `Qué significa: ${title}`}
+            className={`-my-2 -mr-2 flex h-10 items-center gap-1 rounded-full px-2 text-[13px] font-medium transition-colors ${
+              open ? 'text-brand' : 'text-muted'
+            }`}
+          >
+            <IconHelp className="h-[18px] w-[18px]" />
+            {open ? 'Cerrar' : 'Cómo se lee'}
+          </button>
+        )}
+      </div>
+      {help && open && (
+        <div data-export="skip" className="mb-2 space-y-2 rounded-2xl bg-brand-soft p-3 text-[13px] leading-snug text-ink">
+          {help}
+        </div>
+      )}
       <div className="rounded-2xl border border-line bg-white p-3">{children}</div>
     </section>
   );

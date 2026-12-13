@@ -4,7 +4,12 @@ export const REPORT_BACKGROUND = '#ffffff';
 
 // Convierte un elemento en una imagen PNG (el doble de resolución que en pantalla).
 export async function renderNodeToPng(node: HTMLElement): Promise<Blob> {
-  const options = { pixelRatio: 2, backgroundColor: REPORT_BACKGROUND };
+  const options = {
+    pixelRatio: 2,
+    backgroundColor: REPORT_BACKGROUND,
+    // Lo que solo sirve en pantalla (botones de ayuda y sus explicaciones) no sale en la imagen.
+    filter: (n: Node) => !(n instanceof HTMLElement && n.dataset.export === 'skip'),
+  };
   // Safari a veces devuelve una imagen incompleta en la primera pasada: se descarta y se repite.
   await toBlob(node, options);
   const blob = await toBlob(node, options);
