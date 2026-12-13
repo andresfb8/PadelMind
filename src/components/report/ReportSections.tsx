@@ -9,13 +9,13 @@ import { EMOTION_LABEL, SHOT_LABEL } from '../../domain/helpers';
 export type NameOf = (playerId: string) => string;
 type Tone = 'good' | 'bad' | undefined;
 
-const TONE_CLASS = { good: 'text-green-400', bad: 'text-red-400' };
+const TONE_CLASS = { good: 'text-good', bad: 'text-bad' };
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-5">
-      <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">{title}</h2>
-      <div className="rounded-xl bg-slate-900 p-3">{children}</div>
+      <h2 className="mb-2 text-[13px] font-medium text-soft">{title}</h2>
+      <div className="rounded-2xl border border-line bg-white p-3">{children}</div>
     </section>
   );
 }
@@ -23,8 +23,8 @@ export function Section({ title, children }: { title: string; children: ReactNod
 function Stat({ value, label, tone }: { value: string; label: string; tone?: Tone }) {
   return (
     <div className="text-center">
-      <p className={`text-2xl font-bold ${tone ? TONE_CLASS[tone] : ''}`}>{value}</p>
-      <p className="text-xs text-slate-400">{label}</p>
+      <p className={`text-2xl font-semibold tabular-nums ${tone ? TONE_CLASS[tone] : ''}`}>{value}</p>
+      <p className="text-xs text-muted">{label}</p>
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function TechnicalSection({
     <>
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-xs text-slate-400">
+          <tr className="text-xs text-muted">
             <th className="py-1 text-left font-semibold" />
             <th className="font-semibold">Winners</th>
             <th className="font-semibold">No forz.</th>
@@ -57,12 +57,12 @@ export function TechnicalSection({
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.playerId} className="border-t border-slate-800 text-center">
+            <tr key={r.playerId} className="border-t border-line text-center tabular-nums">
               <td className="py-2 text-left">{name(r.playerId)}</td>
               <td>{r.winners}</td>
               <td>{r.unforced}</td>
               <td>{r.forced}</td>
-              <td className={`font-bold ${r.balance < 0 ? TONE_CLASS.bad : r.balance > 0 ? TONE_CLASS.good : ''}`}>
+              <td className={`font-semibold ${r.balance < 0 ? TONE_CLASS.bad : r.balance > 0 ? TONE_CLASS.good : ''}`}>
                 {signed(r.balance)}
               </td>
             </tr>
@@ -72,14 +72,14 @@ export function TechnicalSection({
       {rows.map((r) => {
         const top = topUnforcedShot(r);
         return top && top.count >= MIN_SHOT_ERRORS ? (
-          <p key={r.playerId} className="mt-2 text-xs text-slate-400">
+          <p key={r.playerId} className="mt-2 text-xs text-muted">
             {name(r.playerId)} falla sobre todo de {SHOT_LABEL[top.shot].toLowerCase()} ({top.count} de {top.of} no
             forzados con golpe anotado).
           </p>
         ) : null;
       })}
       {withoutDetail > 0 && (
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-muted">
           {withoutDetail} {withoutDetail === 1 ? 'punto' : 'puntos'} sin detalle: cuentan en el marcador, no aquí.
         </p>
       )}
@@ -138,18 +138,18 @@ export function EmotionsSection({
   pointsWon: Ratio;
   name: NameOf;
 }) {
-  if (effects.length === 0) return <p className="text-sm text-slate-400">No se anotó ninguna emoción en este partido.</p>;
+  if (effects.length === 0) return <p className="text-sm text-muted">No se anotó ninguna emoción en este partido.</p>;
   return (
     <>
       {effects.map((e) => {
         const rate = ratioValue(e.window);
         const tone: Tone = rate === null ? undefined : rate < 0.5 ? 'bad' : rate > 0.5 ? 'good' : undefined;
         return (
-          <div key={e.emotionId} className="flex justify-between gap-3 border-b border-slate-800 py-2 text-xs last:border-0">
+          <div key={e.emotionId} className="flex justify-between gap-3 border-b border-line py-2 text-xs last:border-0">
             <span>
               {name(e.playerId)} · {EMOTION_LABEL[e.tag]} · {e.contextLabel}
             </span>
-            <span className={`shrink-0 text-right ${tone ? TONE_CLASS[tone] : 'text-slate-400'}`}>
+            <span className={`shrink-0 text-right ${tone ? TONE_CLASS[tone] : 'text-muted'}`}>
               {e.window.total === 0
                 ? 'sin puntos después'
                 : `${e.window.won} de ${e.window.total} siguientes${
@@ -159,7 +159,7 @@ export function EmotionsSection({
           </div>
         );
       })}
-      <h3 className="mb-1 mt-3 text-xs font-bold text-slate-400">Por jugador y emoción</h3>
+      <h3 className="mb-1 mt-3 text-xs font-medium text-soft">Por jugador y emoción</h3>
       {summary.map((s) => (
         <p key={`${s.playerId}${s.tag}`} className="py-1 text-xs">
           {name(s.playerId)} · {EMOTION_LABEL[s.tag]} ({s.count}):{' '}
@@ -168,7 +168,7 @@ export function EmotionsSection({
             : `gana ${percentText(s.afterTag)} de los puntos siguientes frente a ${percentText(pointsWon)} en el partido.`}
         </p>
       ))}
-      <p className="mt-2 text-[10px] text-slate-500">
+      <p className="mt-2 text-[11px] text-muted">
         Pocas emociones por partido: son pistas, no conclusiones. El patrón fiable sale al sumar varios partidos.
       </p>
     </>

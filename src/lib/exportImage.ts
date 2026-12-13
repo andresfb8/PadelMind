@@ -1,6 +1,6 @@
 import { toBlob } from 'html-to-image';
 
-export const REPORT_BACKGROUND = '#0b0f14';
+export const REPORT_BACKGROUND = '#ffffff';
 
 // Convierte un elemento en una imagen PNG (el doble de resolución que en pantalla).
 export async function renderNodeToPng(node: HTMLElement): Promise<Blob> {

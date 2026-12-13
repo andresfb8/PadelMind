@@ -17,8 +17,8 @@ export default function ImagePreview({ blob, onClose }: { blob: Blob; onClose: (
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="flex items-center justify-between gap-3 p-3 text-sm">
-        <p className="text-slate-300">Mantén pulsada la imagen para guardarla o compartirla.</p>
-        <button onClick={onClose} className="shrink-0 px-3 py-2 font-bold">
+        <p className="text-white/80">Mantén pulsada la imagen para guardarla o compartirla.</p>
+        <button onClick={onClose} className="shrink-0 px-3 py-2 font-medium text-white">
           Cerrar
         </button>
       </div>

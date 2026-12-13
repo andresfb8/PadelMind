@@ -5,8 +5,8 @@ import { IconMatches, IconPlayers } from './icons';
 // Las pantallas de trabajo (registro, informe, revisión) quedan fuera, a pantalla completa.
 export default function AppShell() {
   const tab = ({ isActive }: { isActive: boolean }) =>
-    `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-bold ${
-      isActive ? 'text-blue-400' : 'text-slate-400'
+    `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
+      isActive ? 'text-brand' : 'text-muted'
     }`;
 
   return (
@@ -14,7 +14,7 @@ export default function AppShell() {
       <main className="min-h-0 flex-1 overflow-y-auto">
         <Outlet />
       </main>
-      <nav className="border-t border-slate-800 bg-[#0b0f14]">
+      <nav className="border-t border-line bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl">
           <NavLink to="/" end className={tab}>
             <IconMatches />

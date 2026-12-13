@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ScreenHeader } from '../components/Brand';
 import Choice from '../components/Choice';
 import { pairName, playerName, useCoachData } from '../data/CoachData';
 import { createMatch } from '../data/mutations';
@@ -45,97 +46,111 @@ export default function NewMatchScreen() {
     navigate(`/partido/${id}`);
   };
 
+  const field = 'w-full rounded-xl border border-line bg-card p-3 text-[15px]';
+
   return (
-    <div className="mx-auto max-w-xl space-y-5 p-4">
-      <Link to="/" className="text-slate-400">← Partidos</Link>
-      <h1 className="text-xl font-bold">Nuevo partido</h1>
+    <div className="mx-auto flex h-full max-w-xl flex-col">
+      <ScreenHeader title="Nuevo partido" />
 
       {pairs.length === 0 ? (
-        <p>
-          Primero crea una pareja en <Link to="/jugadores" className="text-blue-400 underline">Jugadores</Link>.
-        </p>
+        <div className="m-4 rounded-2xl border border-line bg-card p-6 text-center shadow-card">
+          <p className="text-soft">Primero crea una pareja</p>
+          <Link to="/jugadores" className="mt-3 inline-block rounded-full bg-brand px-5 py-3 font-medium text-white">
+            Ir a Jugadores
+          </Link>
+        </div>
       ) : (
         <>
-          <div className="space-y-1">
-            <p className="text-sm text-slate-400">Pareja</p>
-            <select value={pairId} onChange={(e) => choosePair(e.target.value)} className="w-full rounded-lg bg-slate-900 p-3">
-              <option value="">Elige pareja</option>
-              {pairs.map((p) => (
-                <option key={p.id} value={p.id}>{pairName(players, p.playerIds)}</option>
-              ))}
-            </select>
-          </div>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-2 pb-4">
+            <section className="space-y-4 rounded-2xl border border-line bg-card p-4 shadow-card">
+              <div className="space-y-1.5">
+                <p className="text-[13px] font-medium text-soft">Pareja</p>
+                <select value={pairId} onChange={(e) => choosePair(e.target.value)} className={field}>
+                  <option value="">Elige pareja</option>
+                  {pairs.map((p) => (
+                    <option key={p.id} value={p.id}>{pairName(players, p.playerIds)}</option>
+                  ))}
+                </select>
+              </div>
 
-          {pair && (
-            <Choice
-              label="Juega en la izquierda"
-              value={leftPlayerId}
-              options={pair.playerIds.map((id) => ({ value: id, label: playerName(players, id) }))}
-              onChange={setLeftPlayerId}
-            />
-          )}
+              {pair && (
+                <Choice
+                  label="Juega en la izquierda"
+                  value={leftPlayerId}
+                  options={pair.playerIds.map((id) => ({ value: id, label: playerName(players, id) }))}
+                  onChange={setLeftPlayerId}
+                />
+              )}
 
-          <div className="space-y-1">
-            <p className="text-sm text-slate-400">Rivales</p>
-            <input
-              value={opponentsName}
-              onChange={(e) => setOpponentsName(e.target.value)}
-              placeholder="Nombre de los rivales"
-              className="w-full rounded-lg bg-slate-900 p-3"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <p className="text-[13px] font-medium text-soft">Rivales</p>
+                <input
+                  value={opponentsName}
+                  onChange={(e) => setOpponentsName(e.target.value)}
+                  placeholder="Nombre de los rivales"
+                  className={field}
+                />
+              </div>
+            </section>
 
-          <Choice
-            label="En 40-40"
-            value={deuce}
-            options={[
-              { value: 'punto_de_oro', label: 'Punto de oro' },
-              { value: 'ventajas', label: 'Ventajas' },
-            ]}
-            onChange={setDeuce}
-          />
-          <Choice
-            label="Tercer set"
-            value={finalSet}
-            options={[
-              { value: 'set_completo', label: 'Set completo' },
-              { value: 'super_tiebreak', label: 'Súper tie-break' },
-            ]}
-            onChange={setFinalSet}
-          />
-          <Choice
-            label="Saca primero"
-            value={firstServer}
-            options={[
-              { value: 'us', label: 'Nosotros' },
-              { value: 'them', label: 'Rivales' },
-            ]}
-            onChange={setFirstServer}
-          />
-          <Choice
-            label="Cómo vas a registrar"
-            value={mode}
-            options={[
-              { value: 'directo', label: 'En directo' },
-              { value: 'video', label: 'Desde vídeo' },
-            ]}
-            onChange={setMode}
-          />
-          {mode === 'video' && (
-            <div className="space-y-1">
-              <p className="text-sm text-slate-400">Fecha en que se jugó</p>
-              <input
-                type="date"
-                value={dateText}
-                onChange={(e) => setDateText(e.target.value)}
-                className="w-full rounded-lg bg-slate-900 p-3"
+            <section className="space-y-4 rounded-2xl border border-line bg-card p-4 shadow-card">
+              <Choice
+                label="En 40-40"
+                value={deuce}
+                options={[
+                  { value: 'punto_de_oro', label: 'Punto de oro' },
+                  { value: 'ventajas', label: 'Ventajas' },
+                ]}
+                onChange={setDeuce}
               />
-            </div>
-          )}
+              <Choice
+                label="Tercer set"
+                value={finalSet}
+                options={[
+                  { value: 'set_completo', label: 'Set completo' },
+                  { value: 'super_tiebreak', label: 'Súper tie-break' },
+                ]}
+                onChange={setFinalSet}
+              />
+              <Choice
+                label="Saca primero"
+                value={firstServer}
+                options={[
+                  { value: 'us', label: 'Nosotros' },
+                  { value: 'them', label: 'Rivales' },
+                ]}
+                onChange={setFirstServer}
+              />
+            </section>
 
-          <button onClick={start} disabled={!pair} className="w-full rounded-xl bg-green-700 p-4 text-lg font-bold disabled:opacity-40">
-            Empezar partido
-          </button>
+            <section className="space-y-4 rounded-2xl border border-line bg-card p-4 shadow-card">
+              <Choice
+                label="Cómo vas a registrar"
+                value={mode}
+                options={[
+                  { value: 'directo', label: 'En directo' },
+                  { value: 'video', label: 'Desde vídeo' },
+                ]}
+                onChange={setMode}
+              />
+              {mode === 'video' && (
+                <div className="space-y-1.5">
+                  <p className="text-[13px] font-medium text-soft">Fecha en que se jugó</p>
+                  <input type="date" value={dateText} onChange={(e) => setDateText(e.target.value)} className={field} />
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="border-t border-line bg-card/95 px-4 py-3 backdrop-blur">
+            <button
+              onClick={start}
+              disabled={!pair}
+              className="h-14 w-full rounded-xl bg-brand text-[17px] font-semibold text-white transition-colors active:bg-brand-strong disabled:opacity-40"
+            >
+              Empezar partido
+            </button>
+          </div>
         </>
       )}
     </div>

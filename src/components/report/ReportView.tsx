@@ -22,17 +22,17 @@ type Props = {
 // El informe completo. `ref` apunta al elemento que se convierte en imagen al compartir.
 export default function ReportView({ report, title, subtitle, name, ref }: Props) {
   return (
-    <div ref={ref} className="bg-[#0b0f14] p-4 text-slate-100">
+    <div ref={ref} className="bg-white p-4 text-ink">
       <div className="flex items-baseline justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-lg font-bold">{title}</p>
-          <p className="text-xs text-slate-400">{subtitle}</p>
+          <p className="truncate text-lg font-semibold">{title}</p>
+          <p className="text-xs text-muted">{subtitle}</p>
         </div>
-        <p className="shrink-0 text-lg font-bold">{report.setsText}</p>
+        <p className="shrink-0 rounded-lg bg-board px-2.5 py-1 text-lg font-semibold text-ball tabular-nums">{report.setsText}</p>
       </div>
 
       {report.played.length === 0 ? (
-        <p className="mt-8 text-center text-slate-400">Todavía no hay puntos registrados.</p>
+        <p className="mt-8 text-center text-muted">Todavía no hay puntos registrados.</p>
       ) : (
         <>
           <Section title="1 · Momentum">

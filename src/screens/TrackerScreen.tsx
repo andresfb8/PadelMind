@@ -1,7 +1,9 @@
 import { orderBy, query } from 'firebase/firestore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { HeaderAction, ScreenHeader } from '../components/Brand';
 import EmotionSheet from '../components/EmotionSheet';
+import { IconFlag, IconHeart, IconSwap, IconUndo } from '../components/icons';
 import ModeToggle from '../components/ModeToggle';
 import OutcomeButtons from '../components/OutcomeButtons';
 import Scoreboard from '../components/Scoreboard';
@@ -21,9 +23,9 @@ export default function TrackerScreen() {
   const { matchId } = useParams();
   const { uid, matches, players, loading } = useCoachData();
   const match = matches.find((m) => m.id === matchId);
-  if (loading) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (loading) return <p className="p-6 text-muted">Cargando…</p>;
   // Justo después de crear un partido puede tardar un instante en llegar a la lista local.
-  if (!match) return <p className="p-6 text-slate-400">Abriendo partido… <Link to="/" className="underline">Volver</Link></p>;
+  if (!match) return <p className="p-6 text-muted">Abriendo partido… <Link to="/" className="underline">Volver</Link></p>;
   return <Tracker uid={uid} match={match} players={players} />;
 }
 
@@ -118,19 +120,29 @@ function Tracker({ uid, match, players }: { uid: string; match: Match; players: 
 
   return (
     <div
-      className="mx-auto flex h-full max-w-xl flex-col gap-2 p-3"
+      className="mx-auto flex h-full max-w-xl flex-col gap-2 px-3 pb-3"
     >
-      <div className="flex items-center justify-between text-sm text-slate-400">
-        <Link to="/" className="py-2">← Partidos</Link>
-        {!closed && (
-          <div className="flex gap-4">
-            <button onClick={swapSides} className="px-2 py-2">⇄ Cambiar lados</button>
-            <button onClick={finish} className={`px-2 py-2 ${state.finished ? 'font-bold text-green-400' : ''}`}>
-              Finalizar partido
-            </button>
-          </div>
-        )}
-      </div>
+      <ScreenHeader
+        title={`vs ${match.opponentsName}`}
+        subtitle={video ? 'Registro desde vídeo' : 'Registro en directo'}
+        actions={
+          !closed && (
+            <>
+              <button
+                onClick={swapSides}
+                aria-label="Cambiar lados"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-soft transition-colors active:bg-sunken"
+              >
+                <IconSwap className="h-5 w-5" />
+              </button>
+              <HeaderAction onClick={finish} tone={state.finished ? 'good' : undefined}>
+                <IconFlag className="h-[18px] w-[18px]" />
+                Finalizar
+              </HeaderAction>
+            </>
+          )
+        }
+      />
 
       <Scoreboard
         key={points.length}
@@ -145,7 +157,14 @@ function Tracker({ uid, match, players }: { uid: string; match: Match; players: 
 
       {/* La fila de golpes flota sobre este hueco: nunca cambia el layout ni mueve los botones. */}
       <div className="relative min-h-0 flex-1">
-        {closed && <p className="text-center text-slate-400">Partido cerrado.</p>}
+        {closed && (
+          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+            <p className="text-soft">Partido cerrado</p>
+            <Link to={`/partido/${match.id}/informe`} className="rounded-full bg-brand px-5 py-3 font-medium text-white">
+              Ver informe
+            </Link>
+          </div>
+        )}
         {shotFor && !closed && (
           <ShotRow
             onPick={pickShot}
@@ -167,15 +186,17 @@ function Tracker({ uid, match, players }: { uid: string; match: Match; players: 
         <button
           onClick={undo}
           disabled={!lastPoint || closed}
-          className="h-12 flex-1 rounded-xl bg-slate-800 font-bold active:brightness-125 disabled:opacity-30"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-card font-medium shadow-card transition-colors active:bg-sunken disabled:opacity-40"
         >
-          ↶ Deshacer
+          <IconUndo className="h-5 w-5" />
+          Deshacer
         </button>
         <button
           onClick={() => setEmotionOpen(true)}
           disabled={closed}
-          className="h-12 flex-1 rounded-xl bg-slate-800 font-bold active:brightness-125 disabled:opacity-30"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-card font-medium shadow-card transition-colors active:bg-sunken disabled:opacity-40"
         >
+          <IconHeart className="h-5 w-5" />
           Emoción
         </button>
       </div>

@@ -2,14 +2,18 @@ import type { Outcome } from '../domain/types';
 
 type Register = (outcome: Outcome, playerId: string | null) => void;
 
-const BTN = 'rounded-xl font-bold text-white active:scale-95 active:brightness-125 disabled:opacity-30';
+// Botones grandes de color lleno: verde gana, ámbar no forzado, rojo pierde. Se leen bajo el sol.
+const BTN =
+  'rounded-xl font-semibold text-white shadow-card transition-[transform,filter] duration-150 active:scale-[0.97] active:brightness-110 disabled:opacity-35';
+const QUIET =
+  'rounded-xl border border-line bg-card text-sm font-medium text-ink shadow-card transition-[transform,background-color] duration-150 active:scale-[0.97] active:bg-sunken disabled:opacity-35';
 
 function PlayerColumn(props: { name: string; playerId: string; disabled: boolean; compact: boolean; onRegister: Register }) {
   const { playerId, disabled, compact, onRegister } = props;
   const h = compact ? 'h-12' : 'h-16';
   return (
     <div className="flex flex-1 flex-col gap-2">
-      <p className="truncate text-center text-xs uppercase tracking-wide text-slate-400">{props.name}</p>
+      <p className="truncate text-center text-[13px] font-medium text-soft">{props.name}</p>
       <button disabled={disabled} onClick={() => onRegister('winner_nuestro', playerId)} className={`${BTN} ${h} bg-green-700`}>
         Winner
       </button>
@@ -49,10 +53,10 @@ export default function OutcomeButtons(props: {
         </button>
       </div>
       <div className="flex gap-2">
-        <button disabled={disabled} onClick={() => onRegister('nuestro_sin_detalle', null)} className={`${BTN} ${compact ? 'h-10' : 'h-11'} flex-1 bg-slate-700 text-sm`}>
+        <button disabled={disabled} onClick={() => onRegister('nuestro_sin_detalle', null)} className={`${QUIET} ${compact ? 'h-10' : 'h-11'} flex-1`}>
           Punto nuestro
         </button>
-        <button disabled={disabled} onClick={() => onRegister('rival_sin_detalle', null)} className={`${BTN} ${compact ? 'h-10' : 'h-11'} flex-1 bg-slate-700 text-sm`}>
+        <button disabled={disabled} onClick={() => onRegister('rival_sin_detalle', null)} className={`${QUIET} ${compact ? 'h-10' : 'h-11'} flex-1`}>
           Punto rival
         </button>
       </div>

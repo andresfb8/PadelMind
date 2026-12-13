@@ -1,6 +1,8 @@
 import { orderBy, query } from 'firebase/firestore';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { HeaderAction, ScreenHeader } from '../components/Brand';
+import { IconPlus } from '../components/icons';
 import MatchDataEditor from '../components/review/MatchDataEditor';
 import PointEditor from '../components/review/PointEditor';
 import { pairName, playerName, useCoachData } from '../data/CoachData';
@@ -18,10 +20,10 @@ export default function ReviewScreen() {
   const { matchId } = useParams();
   const { uid, matches, players, loading } = useCoachData();
   const match = matches.find((m) => m.id === matchId);
-  if (loading) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (loading) return <p className="p-6 text-muted">Cargando…</p>;
   if (!match) {
     return (
-      <p className="p-6 text-slate-400">
+      <p className="p-6 text-muted">
         Partido no encontrado. <Link to="/" className="underline">Volver</Link>
       </p>
     );
@@ -38,24 +40,26 @@ function RowButton({ row, name, onClick }: { row: ReviewRow; name: (id: string) 
   return (
     <button
       onClick={onClick}
-      className={`w-full rounded-xl p-3 text-left ${row.extra ? 'bg-slate-900 opacity-60' : 'bg-slate-800'}`}
+      className={`w-full rounded-xl border p-3 text-left transition-colors active:bg-sunken ${
+        row.missing.length > 0 ? 'border-warn/30 bg-card' : 'border-line bg-card'
+      } ${row.extra ? 'opacity-60' : ''} shadow-card`}
     >
-      <div className="flex justify-between gap-2 text-xs text-slate-400">
+      <div className="flex justify-between gap-2 text-xs text-muted tabular-nums">
         <span>
           {row.number} · {row.situation ?? 'Sobrante: después del final del partido'}
         </span>
         {row.emotions.length > 0 && <span>{row.emotions.length} emoc.</span>}
       </div>
-      <p className="font-bold">
+      <p className="mt-0.5 font-medium">
         {OUTCOME_LABEL[point.outcome]}
         {point.playerId && ` · ${name(point.playerId)}`}
       </p>
       {point.playerId && (
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-soft">
           {point.shot ? SHOT_LABEL[point.shot] : '—'} · {point.zone ? ZONE_LABEL[point.zone] : '—'}
         </p>
       )}
-      {row.missing.length > 0 && <p className="text-xs text-amber-400">Falta: {row.missing.join(', ')}</p>}
+      {row.missing.length > 0 && <p className="mt-1 text-xs font-medium text-warn">Falta: {row.missing.join(', ')}</p>}
     </button>
   );
 }
@@ -77,7 +81,7 @@ function Review({ uid, match, players }: { uid: string; match: Match; players: P
   const [editing, setEditing] = useState<Editing | null>(null);
   const [onlyMissing, setOnlyMissing] = useState(false);
 
-  if (pointsQ.loading) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (pointsQ.loading) return <p className="p-6 text-muted">Cargando…</p>;
 
   const name = (id: string) => playerName(players, id);
   const ourPlayers = match.playerIds.map((id) => ({ id, name: name(id) }));
@@ -116,38 +120,41 @@ function Review({ uid, match, players }: { uid: string; match: Match; players: P
 
   return (
     <div className="mx-auto h-full max-w-xl overflow-y-auto">
-      <div className="flex items-center justify-between p-3 text-sm text-slate-400">
-        <Link to="/" className="py-2">← Partidos</Link>
-        <div className="flex gap-3">
-          <Link to={`/partido/${match.id}/informe`} className="px-2 py-2">Informe</Link>
-          {match.status === 'in_progress' && <Link to={`/partido/${match.id}`} className="px-2 py-2">Registro</Link>}
-        </div>
-      </div>
+      <ScreenHeader
+        title={`${pairName(players, match.playerIds)} vs ${match.opponentsName}`}
+        subtitle={`${setsLabel(state)} · ${rows.length} ${rows.length === 1 ? 'punto' : 'puntos'}`}
+        actions={
+          <>
+            <HeaderAction to={`/partido/${match.id}/informe`}>Informe</HeaderAction>
+            {match.status === 'in_progress' && (
+              <HeaderAction to={`/partido/${match.id}`} tone="brand">Registro</HeaderAction>
+            )}
+          </>
+        }
+      />
 
-      <div className="space-y-3 px-3 pb-8">
-        <div>
-          <h1 className="text-lg font-bold">
-            {pairName(players, match.playerIds)} vs {match.opponentsName}
-          </h1>
-          <p className="text-sm text-slate-400">
-            {setsLabel(state)} · {rows.length} {rows.length === 1 ? 'punto' : 'puntos'}
-          </p>
-        </div>
+      <div className="space-y-3 px-4 pt-2 pb-8">
 
         <MatchDataEditor key={match.id} match={match} onChange={(patch) => updateMatch(uid, match.id, patch)} />
 
-        <div className="flex gap-2 text-sm">
-          <button onClick={() => setOnlyMissing(false)} className={`rounded-lg px-3 py-2 font-semibold ${!onlyMissing ? 'bg-blue-600' : 'bg-slate-800'}`}>
-            Todos ({rows.length})
+        <div className="flex rounded-xl bg-sunken p-1 text-sm">
+          <button
+            onClick={() => setOnlyMissing(false)}
+            className={`min-h-9 flex-1 rounded-lg font-medium transition-colors ${!onlyMissing ? 'bg-card text-ink shadow-card' : 'text-soft'}`}
+          >
+            Todos <span className="text-muted tabular-nums">{rows.length}</span>
           </button>
-          <button onClick={() => setOnlyMissing(true)} className={`rounded-lg px-3 py-2 font-semibold ${onlyMissing ? 'bg-blue-600' : 'bg-slate-800'}`}>
-            Por completar ({incomplete})
+          <button
+            onClick={() => setOnlyMissing(true)}
+            className={`min-h-9 flex-1 rounded-lg font-medium transition-colors ${onlyMissing ? 'bg-card text-ink shadow-card' : 'text-soft'}`}
+          >
+            Por completar <span className={`tabular-nums ${incomplete > 0 ? 'text-warn' : 'text-muted'}`}>{incomplete}</span>
           </button>
         </div>
 
         <div className="space-y-2">
           {shown.length === 0 && (
-            <p className="py-6 text-center text-slate-400">
+            <p className="py-6 text-center text-muted">
               {rows.length === 0 ? 'Todavía no hay puntos.' : 'No queda ningún punto por completar.'}
             </p>
           )}
@@ -158,9 +165,10 @@ function Review({ uid, match, players }: { uid: string; match: Match; players: P
 
         <button
           onClick={() => setEditing({ kind: 'insert', index: Math.max(points.length - 1, 0), where: 'after' })}
-          className="h-12 w-full rounded-xl bg-slate-800 font-bold"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-card font-medium text-brand transition-colors active:bg-sunken"
         >
-          + Añadir punto al final
+          <IconPlus className="h-5 w-5" />
+          Añadir punto al final
         </button>
       </div>
 

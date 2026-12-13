@@ -1,6 +1,8 @@
 import { orderBy, query } from 'firebase/firestore';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { HeaderAction, ScreenHeader } from '../components/Brand';
+import { IconImage, IconShare } from '../components/icons';
 import ImagePreview from '../components/report/ImagePreview';
 import ReportView from '../components/report/ReportView';
 import { pairName, playerName, useCoachData } from '../data/CoachData';
@@ -16,10 +18,10 @@ export default function ReportScreen() {
   const { matchId } = useParams();
   const { uid, matches, players, loading } = useCoachData();
   const match = matches.find((m) => m.id === matchId);
-  if (loading) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (loading) return <p className="p-6 text-muted">Cargando…</p>;
   if (!match) {
     return (
-      <p className="p-6 text-slate-400">
+      <p className="p-6 text-muted">
         Partido no encontrado. <Link to="/" className="underline">Volver</Link>
       </p>
     );
@@ -64,21 +66,25 @@ function Report({ uid, match, players }: { uid: string; match: Match; players: P
 
   // Solo se espera a los puntos: una consulta vacía y sin caché (sin emociones, por ejemplo) puede
   // tardar unos segundos en responder sin red, y el informe puede pintarse ya sin ellas.
-  if (pointsQ.loading) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (pointsQ.loading) return <p className="p-6 text-muted">Cargando…</p>;
 
   const ready = image.status === 'ready' && report.played.length > 0;
 
   return (
     <div className="mx-auto h-full max-w-xl overflow-y-auto">
-      <div className="flex items-center justify-between p-3 text-sm text-slate-400">
-        <Link to="/" className="py-2">← Partidos</Link>
-        <div className="flex gap-3">
-          <Link to={`/partido/${match.id}/revision`} className="px-2 py-2">Revisar puntos</Link>
-          {match.status === 'in_progress' && (
-            <Link to={`/partido/${match.id}`} className="px-2 py-2">Volver al registro</Link>
-          )}
-        </div>
-      </div>
+      <ScreenHeader
+        title="Informe"
+        actions={
+          <>
+            <HeaderAction to={`/partido/${match.id}/revision`}>Revisar</HeaderAction>
+            {match.status === 'in_progress' && (
+              <HeaderAction to={`/partido/${match.id}`} tone="brand">Registro</HeaderAction>
+            )}
+          </>
+        }
+      />
+
+      <div className="mx-4 mt-2 overflow-hidden rounded-2xl border border-line shadow-card">
 
       <ReportView
         ref={cardRef}
@@ -87,26 +93,29 @@ function Report({ uid, match, players }: { uid: string; match: Match; players: P
         subtitle={subtitle}
         name={(id) => playerName(players, id)}
       />
+      </div>
 
-      <div className="space-y-2 p-4">
+      <div className="space-y-2 p-4 pb-8">
         <button
           onClick={share}
           disabled={!ready}
-          className="h-14 w-full rounded-xl bg-blue-600 text-lg font-bold active:brightness-125 disabled:opacity-40"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-semibold text-white transition-colors active:bg-brand-strong disabled:opacity-40"
         >
+          <IconShare className="h-5 w-5" />
           {image.status === 'preparing' ? 'Preparando imagen…' : 'Compartir informe'}
         </button>
         <button
           onClick={() => setPreviewing(true)}
           disabled={!ready}
-          className="h-11 w-full rounded-xl bg-slate-800 font-bold active:brightness-125 disabled:opacity-40"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card font-medium transition-colors active:bg-sunken disabled:opacity-40"
         >
+          <IconImage className="h-5 w-5" />
           Ver imagen
         </button>
         {image.status === 'error' && (
-          <p className="text-center text-sm text-red-400">No se pudo preparar la imagen: {image.message}</p>
+          <p className="text-center text-sm text-bad">No se pudo preparar la imagen: {image.message}</p>
         )}
-        {message && <p className="text-center text-sm text-slate-400">{message}</p>}
+        {message && <p className="text-center text-sm text-muted">{message}</p>}
       </div>
 
       {previewing && image.status === 'ready' && <ImagePreview blob={image.blob} onClose={() => setPreviewing(false)} />}

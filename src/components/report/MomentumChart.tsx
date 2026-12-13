@@ -7,18 +7,19 @@ const PAD_X = 10;
 const PAD_TOP = 22;
 const PAD_BOTTOM = 12;
 
-// Colores de la paleta de gráficos, en su versión para fondo oscuro. Todo el gráfico va sobre
-// la tarjeta `bg-slate-900` (SURFACE); el azul y el naranja se validaron sobre ese fondo.
+// Colores de la paleta de gráficos, en su versión para fondo claro. Todo el gráfico va sobre
+// la tarjeta blanca (surface); el azul y el naranja se validaron sobre ese fondo. El naranja queda
+// por debajo de 3:1, por eso las marcas se distinguen también por la forma y llevan leyenda.
 const COLORS = {
-  surface: '#0f172a',
-  line: '#3987e5', // azul: nosotros
-  them: '#d95926', // naranja: rival
-  good: '#0ca30c', // color de estado "bien": emoción positiva
-  bad: '#d03b3b', // color de estado "mal": emoción negativa
-  ink: '#f0efec', // punto de oro: sin color, para no confundirlo con el naranja
-  grid: '#2c2c2a',
-  axis: '#383835',
-  text: '#898781',
+  surface: '#ffffff',
+  line: '#257de0', // azul: nosotros
+  them: '#f47230', // naranja: rival
+  good: '#0aac23', // color de estado "bien": emoción positiva
+  bad: '#dc3c3d', // color de estado "mal": emoción negativa
+  ink: '#191919', // punto de oro: sin color, para no confundirlo con el naranja
+  grid: '#eef0f3',
+  axis: '#cfd5dd',
+  text: '#687386',
 };
 
 // Cada tipo de marca se distingue por la forma y no solo por el color:
@@ -105,7 +106,7 @@ export default function MomentumChart({ momentum }: { momentum: Momentum }) {
           <MarkShape key={i} kind={m.kind} cx={x(m.x)} cy={y(m.y)} />
         ))}
       </svg>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
         {LEGEND.filter((item) => present.has(item.kind)).map((item) => (
           <li key={item.kind} className="flex items-center gap-1">
             <svg width={16} height={16} viewBox="-8 -8 16 16" aria-hidden="true">

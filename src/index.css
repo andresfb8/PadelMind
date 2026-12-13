@@ -1,6 +1,42 @@
 @import "tailwindcss";
 
+/* Tema claro. Neutros fríos (cristal y líneas de pista), un acento azul pista y el amarillo
+   de la bola como detalle propio: saque, partido en curso y logo. */
+@theme {
+  --color-canvas: #f3f5f8;
+  --color-card: #ffffff;
+  --color-sunken: #eaeef3;
+  --color-line: #e1e6ec;
+  --color-ink: #111827;
+  --color-soft: #4b5565;
+  --color-muted: #687386;
+
+  --color-brand: #2357c6;
+  --color-brand-strong: #1b459f;
+  --color-brand-soft: #e7eefb;
+
+  --color-ball: #d4e157;
+  --color-ball-ink: #5c6b00;
+
+  /* El marcador de la pantalla de registro, como el de una pista. */
+  --color-board: #13213a;
+  --color-board-cell: #1d2e4d;
+
+  --color-good: #15803d;
+  --color-good-soft: #e4f4ea;
+  --color-bad: #c22f2f;
+  --color-bad-soft: #fbe8e8;
+  --color-warn: #a4560a;
+  --color-warn-soft: #fdf0dc;
+
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.05), 0 1px 1px rgb(17 24 39 / 0.03);
+  --shadow-float: 0 8px 24px rgb(17 24 39 / 0.08);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html, body, #root { height: 100%; }
+
+:root { color-scheme: light; }
 
 #root {
   box-sizing: border-box;
@@ -9,16 +45,22 @@ html, body, #root { height: 100%; }
 }
 
 body {
-  background: #0b0f14;
-  color: #e8edf2;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   overscroll-behavior: none;
   user-select: none;
 }
 
+input, select, textarea { user-select: text; }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
 @keyframes flash {
-  from { background-color: #2b3a4d; }
-  to { background-color: #141b24; }
+  from { background-color: #2a4170; }
+  to { background-color: var(--color-board); }
 }
-.flash { animation: flash 350ms ease-out; }
+.flash { animation: flash 350ms var(--ease-out); }

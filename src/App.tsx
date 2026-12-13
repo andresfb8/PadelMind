@@ -13,7 +13,7 @@ import TrackerScreen from './screens/TrackerScreen';
 
 export default function App() {
   const { user } = useAuth();
-  if (user === undefined) return <p className="p-6 text-slate-400">Cargando…</p>;
+  if (user === undefined) return <p className="p-6 text-muted">Cargando…</p>;
   if (user === null) return <LoginScreen />;
   return (
     <CoachDataProvider uid={user.uid}>

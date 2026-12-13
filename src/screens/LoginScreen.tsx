@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BallMark } from '../components/Brand';
 import { authErrorMessage, redirectError, signInWithGoogle } from '../data/auth';
 
 export default function LoginScreen() {
@@ -18,12 +19,24 @@ export default function LoginScreen() {
   };
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 p-6">
-      <h1 className="text-2xl font-bold">Padel Mind &amp; Match</h1>
-      <button onClick={enter} className="rounded-xl bg-blue-600 px-6 py-4 text-lg font-bold active:brightness-125">
+    <div className="mx-auto flex h-full max-w-sm flex-col justify-center gap-8 p-6">
+      <div className="space-y-4">
+        <BallMark className="h-14 w-14" />
+        <div>
+          <h1 className="text-[28px] leading-tight font-semibold">Padel Mind &amp; Match</h1>
+          <p className="mt-2 text-soft">
+            Registra cómo gana y pierde los puntos tu pareja, y lo que sienten en pista, para tener el informe al
+            terminar.
+          </p>
+        </div>
+      </div>
+      <button
+        onClick={enter}
+        className="h-14 rounded-xl bg-brand text-[17px] font-semibold text-white shadow-card transition-colors active:bg-brand-strong"
+      >
         Entrar con Google
       </button>
-      {error && <p className="text-center text-sm text-red-400">{error}</p>}
+      {error && <p className="text-center text-sm text-bad">{error}</p>}
     </div>
   );
 }

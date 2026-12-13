@@ -1,4 +1,4 @@
-// Una pregunta con varias respuestas en botones (formato del partido, quién saca…).
+// Una pregunta con varias respuestas en un control segmentado (formato del partido, quién saca…).
 export default function Choice<T extends string>(props: {
   label: string;
   value: T;
@@ -6,14 +6,16 @@ export default function Choice<T extends string>(props: {
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="space-y-1">
-      <p className="text-sm text-slate-400">{props.label}</p>
-      <div className="flex gap-2">
+    <div className="space-y-1.5">
+      <p className="text-[13px] font-medium text-soft">{props.label}</p>
+      <div className="flex rounded-xl bg-sunken p-1">
         {props.options.map((o) => (
           <button
             key={o.value}
             onClick={() => props.onChange(o.value)}
-            className={`flex-1 rounded-lg p-3 font-bold ${props.value === o.value ? 'bg-blue-600' : 'bg-slate-800'}`}
+            className={`min-h-10 min-w-0 flex-1 truncate rounded-lg px-2 text-sm font-medium transition-colors ${
+              props.value === o.value ? 'bg-card text-ink shadow-card' : 'text-soft'
+            }`}
           >
             {o.label}
           </button>
